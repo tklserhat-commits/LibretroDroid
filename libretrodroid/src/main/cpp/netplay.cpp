@@ -3,6 +3,7 @@
 
 #include <arpa/inet.h>
 #include <fcntl.h>
+#include <dlfcn.h>
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <netinet/in.h>
@@ -59,7 +60,10 @@ std::vector<uint32_t> candidates() {
         return { ntohl(inet_addr(forced)) };
     }
     ifaddrs* list = nullptr;
-    if (getifaddrs(&list) != 0) return result;
+    // getifaddrs only exists from Android 7 (API 24); minSdk is 21, so resolve it at runtime.
+    auto getAddrs = (int (*)(ifaddrs**)) dlsym(RTLD_DEFAULT, "getifaddrs");
+    auto freeAddrs = (void (*)(ifaddrs*)) dlsym(RTLD_DEFAULT, "freeifaddrs");
+    if (!getAddrs || !freeAddrs || getAddrs(&list) != 0) return result;
     for (auto* it = list; it; it = it->ifa_next) {
         if (!it->ifa_addr || it->ifa_addr->sa_family != AF_INET) continue;
         if (!(it->ifa_flags & IFF_UP) || (it->ifa_flags & IFF_LOOPBACK)) continue;
@@ -70,7 +74,7 @@ std::vector<uint32_t> candidates() {
             if (ip != own) result.push_back(ip);
         }
     }
-    freeifaddrs(list);
+    freeAddrs(list);
     return result;
 }
 
@@ -127,10 +131,10 @@ Netplay& Netplay::get() {
     return instance;
 }
 
-void Netplay::setInterface(const retro_netpacket_callback* callbacks) {
+void Netplay::setInterface(const netpacket::callbacks* callbacks) {
     shutdown();
     available = callbacks != nullptr && callbacks->start && callbacks->receive;
-    cb = available ? *callbacks : retro_netpacket_callback{};
+    cb = available ? *callbacks : netpacket::callbacks{};
 }
 
 void Netplay::sendFn(int, const void* buf, size_t len, uint16_t) {

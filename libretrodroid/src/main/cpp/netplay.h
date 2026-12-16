@@ -6,15 +6,31 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include "../../libretro-common/include/libretro.h"
+#include <cstdint>
 
 namespace libretrodroid {
+
+// The bundled libretro.h predates the final netpacket API (env 78), so it is declared here.
+namespace netpacket {
+constexpr unsigned ENV_SET_INTERFACE = 78;
+typedef void (*send_t)(int flags, const void* buf, size_t len, uint16_t client_id);
+typedef void (*poll_receive_t)();
+struct callbacks {
+    void (*start)(uint16_t client_id, send_t send_fn, poll_receive_t poll_receive_fn);
+    void (*receive)(const void* buf, size_t len, uint16_t client_id);
+    void (*stop)(void);
+    void (*poll)(void);
+    bool (*connected)(uint16_t client_id);
+    void (*disconnected)(uint16_t client_id);
+    const char* protocol_version;
+};
+}
 
 // Not thread safe: every method must be called from the emulation thread (or under coreLock).
 class Netplay {
 public:
     static Netplay& get();
-    void setInterface(const retro_netpacket_callback* callbacks);
+    void setInterface(const netpacket::callbacks* callbacks);
     // Call once per frame with "off", "host" or "join".
     void tick(const std::string& mode);
     // Must be called before the core is unloaded.
@@ -35,7 +51,7 @@ private:
     void dropPeer();
     void startSearch();
 
-    retro_netpacket_callback cb{};
+    netpacket::callbacks cb{};
     bool available = false;
     bool started = false;
     std::string current = "off";

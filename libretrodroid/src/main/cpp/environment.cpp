@@ -513,9 +513,9 @@ bool Environment::callback_environment(unsigned cmd, void *data) {
 
 bool Environment::handle_callback_environment(unsigned cmd, void *data) {
     switch (cmd) {
-        case RETRO_ENVIRONMENT_SET_NETPACKET_INTERFACE: {
+        case libretrodroid::netpacket::ENV_SET_INTERFACE: {
             if (graphicsApi == GraphicsApi::VULKAN) return false;
-            Netplay::get().setInterface(static_cast<const struct retro_netpacket_callback*>(data));
+            libretrodroid::Netplay::get().setInterface(static_cast<const libretrodroid::netpacket::callbacks*>(data));
             if (data != nullptr) {
                 std::lock_guard<std::mutex> lock(variablesMutex);
                 auto& variable = variables["alpha_netplay"];
