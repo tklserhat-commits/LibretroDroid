@@ -167,6 +167,8 @@ add_library(libretrodroid SHARED
         shadermanager.cpp
         rumble.h
         rumble.cpp
+        netplay.h
+        netplay.cpp
         rumblestate.h
         rumblestate.cpp
         utils/javautils.h

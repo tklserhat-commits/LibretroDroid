@@ -28,6 +28,7 @@
 #include <unordered_set>
 
 #include "libretrodroid.h"
+#include "netplay.h"
 #include "utils/libretrodroidexception.h"
 #include "log.h"
 #include "core.h"
@@ -772,6 +773,7 @@ void LibretroDroid::destroy() {
     bool wasGameLoaded = gameLoaded;
     gameLoaded = false;
     LOGD("Performing libretrodroid destroy");
+    Netplay::get().setInterface(nullptr);
 
     if (graphicsApi == GraphicsApi::VULKAN) {
         destroyVulkanCoreLocked();
@@ -923,6 +925,10 @@ bool LibretroDroid::stepFrame() {
     }
 
     LOGD("Stepping into retro_run()");
+
+    if (graphicsApi != GraphicsApi::VULKAN) {
+        Netplay::get().tick(Environment::getInstance().getVariableValue("alpha_netplay"));
+    }
 
     unsigned frames = 1;
     if (fpsSync) {

@@ -139,6 +139,11 @@ public:
     std::array<libretrodroid::RumbleState, 4> & getLastRumbleStates();
 
     const std::vector<struct Variable> getVariables() const;
+    std::string getVariableValue(const std::string& key) const {
+        std::lock_guard<std::mutex> lock(variablesMutex);
+        auto it = variables.find(key);
+        return it == variables.end() ? std::string() : it->second.value;
+    }
 
     const std::vector<std::vector<struct Controller>> &getControllers() const;
 
