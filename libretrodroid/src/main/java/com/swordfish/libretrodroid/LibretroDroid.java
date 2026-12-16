@@ -174,6 +174,8 @@ public class LibretroDroid {
     public static native void pause();
     public static native void destroy();
 
+    public static native int getNetplayStatus();
+
     public static native void step(GLRetroView retroView);
     public static native boolean stepFrame(GLRetroView retroView);
 

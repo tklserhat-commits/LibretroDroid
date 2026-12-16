@@ -29,6 +29,7 @@
 #include <chrono>
 
 #include "libretrodroid.h"
+#include "netplay.h"
 #include "log.h"
 #include "core.h"
 #include "audio.h"
@@ -920,6 +921,13 @@ static bool runStepWithCallbacks(JNIEnv* env, jobject glRetroView) {
     }
 
     return stepped;
+}
+
+JNIEXPORT jint JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getNetplayStatus(
+    JNIEnv* env,
+    jclass obj
+) {
+    return Netplay::status.load();
 }
 
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_step(

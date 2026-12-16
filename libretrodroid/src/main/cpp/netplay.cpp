@@ -126,6 +126,8 @@ Netplay::Search::~Search() {
     if (left >= 0) close(left);
 }
 
+std::atomic<int> Netplay::status{0};
+
 Netplay& Netplay::get() {
     static Netplay instance;
     return instance;
@@ -218,6 +220,7 @@ void Netplay::shutdown() {
     }
     current = "off";
     retryFrames = 0;
+    status = 0;
 }
 
 void Netplay::tick(const std::string& mode) {
@@ -267,6 +270,7 @@ void Netplay::tick(const std::string& mode) {
 
     pump();
     if (started && cb.poll) cb.poll();
+    status = peer >= 0 ? 3 : (current == "host" ? (listener >= 0 ? 1 : 0) : 2);
 }
 
 }

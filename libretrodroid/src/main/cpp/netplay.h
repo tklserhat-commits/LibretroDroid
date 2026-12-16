@@ -29,6 +29,8 @@ struct callbacks {
 // Not thread safe: every method must be called from the emulation thread (or under coreLock).
 class Netplay {
 public:
+    // 0 = off, 1 = hosting and waiting, 2 = searching for a host, 3 = connected. Safe from any thread.
+    static std::atomic<int> status;
     static Netplay& get();
     void setInterface(const netpacket::callbacks* callbacks);
     // Call once per frame with "off", "host" or "join".
