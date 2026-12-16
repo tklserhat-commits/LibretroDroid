@@ -856,6 +856,12 @@ void Environment::clearSystemAVTimingUpdated() {
     systemAVTimingUpdated = false;
 }
 
+std::string Environment::getVariableValue(const std::string& key) const {
+    std::lock_guard<std::mutex> lock(variablesMutex);
+    auto it = variables.find(key);
+    return it == variables.end() ? std::string() : it->second.value;
+}
+
 const std::vector<struct Variable> Environment::getVariables() const {
     std::vector<struct Variable> result;
     std::lock_guard<std::mutex> lock(variablesMutex);
